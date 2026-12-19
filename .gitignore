@@ -1,0 +1,19 @@
+# Node / React / Express dependencies & builds
+node_modules/
+dist/
+build/
+
+# Environment variables & secrets (NEVER push these to GitHub)
+.env
+.env.local
+.env.*
+
+# Python virtual environment & cache
+venv/
+__pycache__/
+*.py[cod]
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

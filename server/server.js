@@ -94,17 +94,49 @@ const server = http.createServer(app);
 // 1. Initialize Socket.IO before passing `io` to services
 const allowedOrigins = [
   'http://localhost:5173',
-  process.env.CLIENT_URL, // e.g., https://nivesh-dhara.vercel.app
+  process.env.CLIENT_URL?.replace(/\/$/, ''), // removes any trailing slash
 ].filter(Boolean);
+
+const corsOrigin = (origin, callback) => {
+  if (
+    !origin ||
+    allowedOrigins.includes(origin) ||
+    origin.endsWith('.vercel.app')
+  ) {
+    callback(null, true);
+  } else {
+    callback(new Error(`Blocked by CORS: ${origin}`));
+  }
+};
 
 const io = new Server(server, {
   cors: {
-    origin: allowedOrigins,
-    methods: ['GET', 'POST', 'PATCH', 'DELETE'],
+    origin: corsOrigin,
+    methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+    credentials: true,
   },
 });
 
-app.use(cors({ origin: allowedOrigins }));
+app.use(
+  cors({
+    origin: corsOrigin,
+    methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+    credentials: true,
+  })
+);
+// const allowedOrigins = [
+//   'http://localhost:5173',
+//   process.env.CLIENT_URL, // e.g., https://nivesh-dhara.vercel.app
+// ].filter(Boolean);
+
+// const io = new Server(server, {
+//   cors: {
+//     origin: allowedOrigins,
+//     methods: ['GET', 'POST', 'PATCH', 'DELETE'],
+//   },
+// });
+
+// app.use(cors({ origin: allowedOrigins }));
 // const io = new Server(server, {
 //   cors: {
 //     origin: 'http://localhost:5173',
